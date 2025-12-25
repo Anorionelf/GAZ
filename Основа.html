@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ОСКОЛ ГАЗ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            min-height: 100vh;
+            transition: opacity 0.8s ease;
+        }
+
+        /* Стили для анимации загрузки */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .logo-animation {
+            text-align: center;
+            z-index: 2;
+        }
+
+        .main-title {
+            font-size: 5rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1.2s ease-out forwards 0.5s;
+            margin-bottom: 40px;
+        }
+
+        .main-title span {
+            display: inline-block;
+            background: linear-gradient(45deg, #00b4d8, #90e0ef);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        .pulse-circle {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 180, 216, 0.1) 0%, transparent 70%);
+            animation: pulse 3s infinite ease-in-out;
+            z-index: 1;
+        }
+
+        .circle-1 {
+            top: 20%;
+            left: 15%;
+            animation-delay: 0s;
+        }
+
+        .circle-2 {
+            bottom: 15%;
+            right: 20%;
+            animation-delay: 1.5s;
+        }
+
+        .loader {
+            width: 200px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 auto;
+            border-radius: 10px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards 2s;
+        }
+
+        .loader-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00b4d8, #90e0ef);
+            animation: loadProgress 1.5s ease-in-out forwards 2.2s;
+            border-radius: 10px;
+        }
+
+        /* Стили для основной страницы */
+        #main-content {
+            display: none;
+            padding: 40px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            background: linear-gradient(45deg, #00b4d8, #90e0ef);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .team-description {
+            text-align: center;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto 50px;
+            color: #ccc;
+            padding: 0 20px;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 50px;
+            min-height: auto;
+        }
+
+        .photo-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(0, 180, 216, 0.2);
+            height: 100%;
+        }
+
+        .photo-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 180, 216, 0.3);
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #1a1a2e, #16213e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #90e0ef;
+            font-size: 1rem;
+            border-bottom: 1px solid rgba(0, 180, 216, 0.2);
+            flex-direction: column;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .person-name {
+            padding: 15px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .person-name input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+            padding: 8px;
+            outline: none;
+            font-weight: bold;
+        }
+
+        .person-name input::placeholder {
+            color: #90e0ef;
+            opacity: 0.7;
+        }
+
+        /* Аккордеон с информацией */
+        .accordion {
+            margin-top: 40px;
+            background: rgba(0, 180, 216, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            overflow: hidden;
+        }
+
+        .accordion-item {
+            border-bottom: 1px solid rgba(0, 180, 216, 0.2);
+        }
+
+        .accordion-item:last-child {
+            border-bottom: none;
+        }
+
+        .accordion-header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .accordion-header:hover {
+            background: rgba(0, 180, 216, 0.15);
+        }
+
+        .accordion-header.active {
+            background: rgba(0, 180, 216, 0.2);
+        }
+
+        .accordion-header h3 {
+            color: #00b4d8;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .accordion-arrow {
+            color: #90e0ef;
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .accordion-header.active .accordion-arrow {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .accordion-content.active {
+            padding: 20px;
+            max-height: 1000px;
+        }
+
+        .accordion-content p {
+            line-height: 1.6;
+            color: #ccc;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .event-details {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .event-details li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+            text-align: left;
+        }
+
+        .event-details li:before {
+            content: "•";
+            color: #00b4d8;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Кнопка записи */
+        .register-btn {
+            background: linear-gradient(45deg, #00b4d8, #90e0ef);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.3);
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 180, 216, 0.4);
+        }
+
+        .register-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Модальное окно с формой */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transform: translateY(30px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            color: #00b4d8;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-header p {
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #90e0ef;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00b4d8;
+            box-shadow: 0 0 0 2px rgba(0, 180, 216, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: #888;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .submit-btn {
+            flex: 1;
+            background: linear-gradient(45deg, #00b4d8, #90e0ef);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        .cancel-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ccc;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #ccc;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Сообщение об успехе */
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .success-message.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #00b4d8;
+        }
+
+        .success-message h3 {
+            color: #00b4d8;
+            margin-bottom: 15px;
+        }
+
+        .success-message p {
+            color: #ccc;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .ok-btn {
+            background: linear-gradient(45deg, #00b4d8, #90e0ef);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .ok-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        /* Кнопка прокрутки вверх */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #00b4d8, #90e0ef);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 100;
+            border: none;
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scroll-top:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.4;
+            }
+        }
+
+        @keyframes loadProgress {
+            0% {
+                width: 0%;
+            }
+            100% {
+                width: 100%;
+            }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1200px) {
+            .photo-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .photo-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .main-title {
+                font-size: 3.5rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .photo-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .main-title {
+                font-size: 2.5rem;
+                letter-spacing: 2px;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .photo-placeholder {
+                height: 200px;
+            }
+            
+            .modal {
+                padding: 30px 20px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .accordion-header {
+                padding: 15px;
+            }
+            
+            .accordion-header h3 {
+                font-size: 1.1rem;
+            }
+            
+            .accordion-content.active {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Экран загрузки с анимацией -->
+    <div id="loading-screen">
+        <div class="container">
+            <div class="pulse-circle circle-1"></div>
+            <div class="pulse-circle circle-2"></div>
+            
+            <div class="logo-animation">
+                <h1 class="main-title"><span>ОСКОЛ ГАЗ</span></h1>
+                
+                <!-- Индикатор загрузки -->
+                <div class="loader">
+                    <div class="loader-progress"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основная страница (скрыта до завершения анимации) -->
+    <div id="main-content">
+        <h1 class="page-title">ОСКОЛ ГАЗ</h1>
+        
+        <div class="team-description">
+            <p>Приветствуем на нашем замечательном сайте, где вы можете увидеть основных участников мероприятия и дополнительную информацию.</p>
+        </div>
+        
+        <div class="photo-grid" id="photoGrid">
+            <!-- 16 фото будут добавлены через JavaScript -->
+        </div>
+        
+        <!-- Аккордеон с информацией -->
+        <div class="accordion" id="accordion">
+            <div class="accordion-item">
+                <div class="accordion-header" data-target="about">
+                    <h3>О МЕРОПРИЯТИИ</h3>
+                    <span class="accordion-arrow">▼</span>
+                </div>
+                <div class="accordion-content" id="about">
+                    <p>Приглашаем вас принять участие в мероприятии "Оскол Газ" - это отличный случай чтобы набухаться и устроить поножовчину!</p>
+                    <div class="event-details">
+                        <p>Основные моменты:</p>
+                        <ul>
+                            <li>Возможность выпить пива</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <div class="accordion-header" data-target="program">
+                    <h3>ПРОГРАММА МЕРОПРИЯТИЯ</h3>
+                    <span class="accordion-arrow">▼</span>
+                </div>
+                <div class="accordion-content" id="program">
+                    <p>Программа нашего мероприятия будет насыщенной и интересной:</p>
+                    <div class="event-details">
+                        <ul>
+                            <li><strong>18:00</strong> - ПИТЬ ПИВО</li>
+                            <li><strong>19:00</strong> - ПИТЬ ПИВО</li>
+                            <li><strong>20:00</strong> - ПИТЬ ПИВО</li>
+                            <li><strong>21:00</strong> - ПИТЬ ПИВО</li>
+                            <li><strong>22:00</strong> - ПИТЬ ПИВО</li>
+                            <li><strong>23:00</strong> - ПИТЬ ПИВО</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <div class="accordion-header" data-target="location">
+                    <h3>МЕСТО И ВРЕМЯ</h3>
+                    <span class="accordion-arrow">▼</span>
+                </div>
+                <div class="accordion-content" id="location">
+                    <p><strong>Дата:</strong> 3 января 2026 ёпта</p>
+                    <p><strong>Время:</strong> Не ебу потом напишем</p>
+                    <p><strong>Место:</strong> Тайное место, которое будет раскрыто только зарегистрированным участникам</p>
+                    <p><strong>Дресс-код:</strong>Мероприятие серьёзное поэтому в смокингах</p>
+                    <div class="event-details">
+                        <p>Как добраться:</p>
+                        <ul>
+                            <li>Пешком нахуй</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <div class="accordion-header" data-target="rules">
+                    <h3>ПРАВИЛА УЧАСТИЯ</h3>
+                    <span class="accordion-arrow">▼</span>
+                </div>
+                <div class="accordion-content" id="rules">
+                    <p>Чтобы мероприятие прошло гладко, соблюдайте простые правила:</p>
+                    <div class="event-details">
+                        <ul>
+                            <li>Только АЛЬТУШКИ</li>
+                            <li>Вход 1000 рублей на стим @NaymVS</li>
+                            <li>Фото- и видеосъемка ЗАПРЕЩЕНА</li>
+                        </ul>
+                    </div>
+                    <p>Нарушители будут выгнаны нахуй!</p>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <div class="accordion-header" data-target="contacts">
+                    <h3>КОНТАКТЫ И ОРГАНИЗАТОРЫ</h3>
+                    <span class="accordion-arrow">▼</span>
+                </div>
+                <div class="accordion-content" id="contacts">
+                    <p>По всем вопросам обращайтесь к организаторам:</p>
+                    <div class="event-details">
+                        <ul>
+                            <li><strong>Главный организатор:</strong>@Shplekha</li>
+                            <li><strong>По вопросам регистрации:</strong>@Anorionelf</li>
+                            <li><strong>Технические вопросы:</strong>@Shplekha</li>
+                            <li><strong>Программа мероприятия:</strong>@Shplekha</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="register-btn" id="registerBtn">Записаться на мероприятие</button>
+        
+        <!-- Кнопка прокрутки вверх -->
+        <button class="scroll-top" id="scrollTopBtn" aria-label="Наверх">↑</button>
+    </div>
+
+    <!-- Модальное окно для записи -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <button class="close-modal" id="closeModal">&times;</button>
+            
+            <div class="modal-header">
+                <h2>Запись на мероприятие</h2>
+                <p>Заполните форму для участия</p>
+            </div>
+            
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="fullName">ФИО *</label>
+                    <input type="text" id="fullName" placeholder="Иванов Иван Иванович" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="telegramId">ID Телеграм *</label>
+                    <input type="text" id="telegramId" placeholder="@username" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">Отправить заявку</button>
+                    <button type="button" class="cancel-btn" id="cancelBtn">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Сообщение об успешной отправке -->
+    <div class="success-message" id="successMessage">
+        <div class="success-icon">✓</div>
+        <h3>Заявка отправлена!</h3>
+        <p>Ваша заявка на участие в мероприятии успешно отправлена. Мы свяжемся с вами в ближайшее время через Telegram.</p>
+        <button class="ok-btn" id="okBtn">OK</button>
+    </div>
+
+    <script>
+        // Создаем 16 карточек для фото с полями для ввода имен
+        const photoGrid = document.getElementById('photoGrid');
+        
+        // Стандартные имена (можно менять)
+        const defaultNames = [
+            "@klevansona", "@mrs_ankka", "@molikind", "@GOON9411", 
+            "@narcissist13", "@Shplekha", "@lyiCelica", "@MShavernev",
+            "@lilmeilleur", "@Scr1nk", "@gariksch", "@miumiumiiii",
+            "@Valhelsingg", "@boris_4454", "@emancipati0n_0", "@Anorionelf"
+        ];
+        
+        for (let i = 0; i < 16; i++) {
+            const photoItem = document.createElement('div');
+            photoItem.className = 'photo-item';
+            photoItem.innerHTML = `
+                <div class="photo-placeholder">
+                    <div style="font-size: 4rem; margin-bottom: 15px;">👤</div>
+                    <div style="font-size: 1rem; opacity: 0.7;">Мне было лень скачивать фотки</div>
+                </div>
+                <div class="person-name">
+                    <input type="text" class="name-input" 
+                           placeholder="Введите ник/имя" 
+                           value="${defaultNames[i]}"
+                           data-index="${i}">
+                </div>
+            `;
+            photoGrid.appendChild(photoItem);
+        }
+
+        // После завершения анимации (3.7 секунды)
+        setTimeout(() => {
+            // Плавно скрываем экран загрузки
+            const loadingScreen = document.getElementById('loading-screen');
+            loadingScreen.style.transition = 'opacity 0.8s ease';
+            loadingScreen.style.opacity = '0';
+            
+            // Показываем основную страницу
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+                const mainContent = document.getElementById('main-content');
+                mainContent.style.display = 'block';
+                
+                // Плавное появление контента
+                mainContent.style.opacity = '0';
+                mainContent.style.transition = 'opacity 0.8s ease';
+                
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                    // Прокручиваем вверх после загрузки
+                    window.scrollTo(0, 0);
+                    
+                    // Загружаем сохраненные имена из localStorage
+                    loadSavedNames();
+                }, 50);
+            }, 800);
+        }, 3700);
+
+        // Управление кнопкой "Наверх"
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+        
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Управление аккордеоном
+        const accordionHeaders = document.querySelectorAll('.accordion-header');
+        
+        accordionHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                const targetId = header.getAttribute('data-target');
+                const content = document.getElementById(targetId);
+                
+                // Закрываем все остальные
+                accordionHeaders.forEach(h => {
+                    if (h !== header) {
+                        h.classList.remove('active');
+                        const otherTarget = h.getAttribute('data-target');
+                        document.getElementById(otherTarget).classList.remove('active');
+                    }
+                });
+                
+                // Переключаем текущий
+                header.classList.toggle('active');
+                content.classList.toggle('active');
+            });
+        });
+
+        // Управление модальным окном
+        const registerBtn = document.getElementById('registerBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeModal = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const registrationForm = document.getElementById('registrationForm');
+        const successMessage = document.getElementById('successMessage');
+        const okBtn = document.getElementById('okBtn');
+
+        // Открытие модального окна
+        registerBtn.addEventListener('click', () => {
+            modalOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        // Закрытие модального окна
+        function closeModalWindow() {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        closeModal.addEventListener('click', closeModalWindow);
+        cancelBtn.addEventListener('click', closeModalWindow);
+
+        // Закрытие при клике на фон
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeModalWindow();
+            }
+        });
+
+        // Обработка отправки формы
+        registrationForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Получаем данные формы
+            const fullName = document.getElementById('fullName').value;
+            const telegramId = document.getElementById('telegramId').value;
+            
+            // Здесь можно отправить данные на сервер
+            console.log('Данные формы:', {
+                fullName,
+                telegramId
+            });
+            
+            // Показываем сообщение об успехе
+            closeModalWindow();
+            setTimeout(() => {
+                successMessage.classList.add('active');
+            }, 300);
+            
+            // Очищаем форму
+            registrationForm.reset();
+        });
+
+        // Закрытие сообщения об успехе
+        okBtn.addEventListener('click', () => {
+            successMessage.classList.remove('active');
+        });
+
+        // Закрытие сообщения при клике на фон
+        successMessage.addEventListener('click', (e) => {
+            if (e.target === successMessage) {
+                successMessage.classList.remove('active');
+            }
+        });
+
+        // Автосохранение имен при вводе
+        const nameInputs = document.querySelectorAll('.name-input');
+        nameInputs.forEach(input => {
+            input.addEventListener('input', () => {
+                const names = [];
+                nameInputs.forEach(inp => {
+                    names.push(inp.value || '');
+                });
+                localStorage.setItem('teamNames', JSON.stringify(names));
+            });
+        });
+
+        // Загрузка сохраненных имен из localStorage
+        function loadSavedNames() {
+            const savedNames = localStorage.getItem('teamNames');
+            if (savedNames) {
+                const names = JSON.parse(savedNames);
+                const nameInputs = document.querySelectorAll('.name-input');
+                
+                nameInputs.forEach((input, index) => {
+                    if (names[index]) {
+                        input.value = names[index];
+                    }
+                });
+            }
+        }
+
+        // Закрытие по Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModalWindow();
+                successMessage.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
